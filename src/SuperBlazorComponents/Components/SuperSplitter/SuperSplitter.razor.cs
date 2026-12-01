@@ -70,12 +70,12 @@ public partial class SuperSplitter
 		: "fa-grip-lines-vertical";
 
 	private string FirstPaneStyle => Orientation == SuperSplitterOrientation.Horizontal
-		? $"height: {FirstPaneSize}%;"
-		: $"width: {FirstPaneSize}%;";
+		? FormattableString.Invariant($"height: {FirstPaneSize}%;")
+		: FormattableString.Invariant($"width: {FirstPaneSize}%;");
 
 	private string SecondPaneStyle => Orientation == SuperSplitterOrientation.Horizontal
-		? $"height: {100 - FirstPaneSize}%;"
-		: $"width: {100 - FirstPaneSize}%;";
+		? FormattableString.Invariant($"height: {100 - FirstPaneSize}%;")
+		: FormattableString.Invariant($"width: {100 - FirstPaneSize}%;");
 
 	protected override async Task OnAfterRenderAsync(bool firstRender)
 	{
