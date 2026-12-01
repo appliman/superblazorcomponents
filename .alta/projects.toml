@@ -1,0 +1,36 @@
+# The projects of this repository for CodeAlta: each [projects.<key>] is a folder that is a project of its own.
+# Edit it with `alta project manifest`, or in CodeAlta Desktop with Sub-projects… in the menu of the repository.
+
+[labels.libraries]
+name = "Libraries"
+
+[labels.demos]
+name = "Demos"
+
+[labels.tests]
+name = "Tests"
+
+[projects.components]
+path = "src/SuperBlazorComponents"
+name = "SuperBlazorComponents"
+description = "Main Blazor component library and NuGet package."
+labels = ["libraries"]
+
+[projects.datagrid-exporter]
+path = "src/SuperBlazorComponents.DataGridExporter"
+name = "DataGrid Exporter"
+description = "CSV and Excel export extension for SuperDataGrid."
+labels = ["libraries"]
+
+[projects.demo]
+path = "src/DemoWebSite"
+name = "Demo Website"
+description = "Runnable website showcasing both libraries."
+labels = ["demos"]
+optional = true
+
+[projects.tests]
+path = "tests/SuperBlazorComponents.Tests"
+name = "SuperBlazorComponents Tests"
+description = "Test suite for both libraries."
+labels = ["tests"]

@@ -1,9 +1,13 @@
 # See https://aka.ms/customizecontainer to learn how to customize your debug container and how Visual Studio uses this Dockerfile to build your images for faster debugging.
 
+ARG UBUNTU_APT_MIRROR=https://azure.archive.ubuntu.com/ubuntu
+
 # This stage is used when running from VS in fast mode (Default for Debug configuration)
 FROM mcr.microsoft.com/dotnet/aspnet:11.0.0 AS base
+ARG UBUNTU_APT_MIRROR
 # Upgrade perl-base and remove the unused Pebble binary inherited from the base image.
-RUN apt-get update \
+RUN sed -i -E "s#http://(archive|security)\.ubuntu\.com/ubuntu/#${UBUNTU_APT_MIRROR}/#" /etc/apt/sources.list.d/ubuntu.sources \
+    && apt-get -o APT::Update::Error-Mode=any update \
     && apt-get install -y --no-install-recommends --only-upgrade perl-base \
     && rm -rf /var/lib/apt/lists/* \
     && rm -f /usr/bin/pebble
@@ -15,8 +19,21 @@ EXPOSE 8081
 
 # This stage is used to build the service project
 FROM mcr.microsoft.com/dotnet/sdk:11.0.100 AS build
+ARG UBUNTU_APT_MIRROR
+# Apply the available Expat, Kerberos and SASL security updates in the SDK stage.
 # The SDK stage invokes dotnet directly and does not need Pebble.
-RUN rm -f /usr/bin/pebble
+RUN sed -i -E "s#http://(archive|security)\.ubuntu\.com/ubuntu/#${UBUNTU_APT_MIRROR}/#" /etc/apt/sources.list.d/ubuntu.sources \
+    && apt-get -o APT::Update::Error-Mode=any update \
+    && apt-get install -y --no-install-recommends --only-upgrade \
+        libexpat1 \
+        libgssapi-krb5-2 \
+        libk5crypto3 \
+        libkrb5-3 \
+        libkrb5support0 \
+        libsasl2-2 \
+        libsasl2-modules-db \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -f /usr/bin/pebble
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["src/DemoWebSite/DemoWebSite.csproj", "src/DemoWebSite/"]
