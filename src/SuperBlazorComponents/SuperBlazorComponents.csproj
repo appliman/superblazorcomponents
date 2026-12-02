@@ -4,7 +4,7 @@
 		<TargetFrameworks>net10.0;net11.0</TargetFrameworks>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
-		<VersionPrefix>2.1.1</VersionPrefix>
+		<VersionPrefix>2.1.2</VersionPrefix>
 		<GenerateDocumentationFile>false</GenerateDocumentationFile>
 		<RootNamespace>SuperBlazorComponents</RootNamespace>
 		<AssemblyName>SuperBlazorComponents</AssemblyName>
@@ -14,7 +14,7 @@
 		<Title>SuperBlazorComponents</Title>
 		<Authors>Appliman</Authors>
 		<Company>Appliman</Company>
-		<Description>High-performance Blazor component library for admin and line-of-business applications. Includes SuperDataGrid (frozen columns, headers/footers, column reordering/resizing, filtering, sorting, row selection), SuperTabs, SuperLayout (sidebar, header, footer, chat panel), SuperSplitter, SuperDateRangePicker, SuperConfirmDialog, SuperNotifications, ThemeToggle, and built-in JSON localization (FR/EN).</Description>
+		<Description>High-performance Blazor component library for admin and line-of-business applications. Includes SuperDataGrid (frozen columns, headers/footers, column reordering/resizing, filtering, sorting, row selection), SuperTabs, SuperLayout (sidebar, header, footer, chat panel), SuperSplitter, SuperDateRangePicker, SuperConfirmDialog, SuperNotifications, ThemeToggle, and built-in JSON localization (FR/EN/IT/ES/PT).</Description>
 		<Copyright>© $([System.DateTime]::Now.Year) Appliman</Copyright>
 		<PackageTags>blazor;blazor-components;datagrid;tabs;layout;sidebar;admin;dashboard;ui;components;dotnet;aspnetcore;razor;splitter;daterange;dialog;notifications;theme;localization</PackageTags>
 		<PackageProjectUrl>https://github.com/appliman/superblazorcomponents</PackageProjectUrl>
