@@ -114,7 +114,7 @@ internal sealed class JsonStringLocalizer : IStringLocalizer
     {
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
 
-        // 1. Load from embedded resources (fr and en are built-in)
+        // 1. Load from embedded resources
         LoadEmbeddedResource(cultureName, result);
 
         // 2. Overlay with external sources (can override built-in keys)
@@ -125,7 +125,6 @@ internal sealed class JsonStringLocalizer : IStringLocalizer
 
     private static void LoadEmbeddedResource(string cultureName, Dictionary<string, string> target)
     {
-        // Normalize: "fr-FR" -> try "fr-FR" first, but embedded files use short codes "fr", "en"
         var assembly = typeof(JsonStringLocalizer).Assembly;
         var resourcePrefix = "SuperBlazorComponents.Localization.Resources.SuperBlazorComponents";
 

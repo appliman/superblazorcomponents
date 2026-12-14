@@ -2,7 +2,7 @@
 
 /// <summary>
 /// Options for configuring localization in SuperBlazorComponents.
-/// French and English are built-in by default. Additional cultures can be added via JSON files.
+/// French, English, Italian, Spanish and Portuguese are built in. Additional cultures can be added via JSON files.
 /// </summary>
 public sealed class SuperLocalizationOptions
 {

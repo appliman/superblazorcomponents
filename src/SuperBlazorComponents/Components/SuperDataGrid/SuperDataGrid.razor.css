@@ -501,7 +501,7 @@
     max-height: calc(var(--sdg-row-height, 40px) - 0.2rem - 2px);
     overflow-x: hidden;
     overflow-y: auto;
-    scrollbar-gutter: stable;
+    scrollbar-gutter: auto;
     scrollbar-width: auto;
     scrollbar-color: var(--bs-secondary, #6c757d) var(--bs-tertiary-bg, #f8f9fa);
     white-space: normal;

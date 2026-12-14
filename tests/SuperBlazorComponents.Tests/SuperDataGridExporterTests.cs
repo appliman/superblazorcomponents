@@ -161,6 +161,48 @@ public sealed class SuperDataGridExporterTests
     }
 
     [TestMethod]
+    [DataRow(";")]
+    [DataRow("||")]
+    [DataRow("§")]
+    public async Task CsvExport_PreservesCustomDelimiterAndEscapesFields(string delimiter)
+    {
+        var rows = new[]
+        {
+            new TestRow(1, $"Café{delimiter}\"A\"\r\nB", 1.25m, true),
+            new TestRow(2, " Name ", 2.50m, true)
+        };
+        var grid = CreateGrid(_ => ValueTask.FromResult(GridItemsProviderResult<TestRow>.From(rows, rows.Length)));
+        AddColumn(grid, new TestColumn { Property = nameof(TestRow.Name), Title = "Name" });
+        AddColumn(grid, new TestColumn { Property = nameof(TestRow.Amount), Title = "Amount", FormatString = "{0:F2}" });
+        await _renderedGrids[grid].InvokeAsync(() => grid.SelectAllAsync());
+
+        var service = CreateService(csvDelimiter: delimiter);
+        await service.ExportAsync(grid, SuperDataGridExportFormat.Csv, "custom");
+        var file = Directory.GetFiles(_temporaryDirectory, "*.csv").Single();
+        var content = await File.ReadAllTextAsync(file, Encoding.UTF8);
+
+        Assert.AreEqual(
+            $"Name{delimiter}Amount\r\n\"Café{delimiter}\"\"A\"\"\r\nB\"{delimiter}1.25\r\n\" Name \"{delimiter}2.50\r\n",
+            content);
+    }
+
+    [TestMethod]
+    [DataRow(",")]
+    [DataRow("||")]
+    public async Task CsvExport_QuotesAnEmptySingleFieldRecord(string delimiter)
+    {
+        var rows = new[] { new TestRow(1, string.Empty, 0, true) };
+        var grid = CreateGrid(_ => ValueTask.FromResult(GridItemsProviderResult<TestRow>.From(rows, rows.Length)));
+        AddColumn(grid, new TestColumn { Property = nameof(TestRow.Name), Title = "Name" });
+        await _renderedGrids[grid].InvokeAsync(() => grid.SelectAllAsync());
+
+        await CreateService(csvDelimiter: delimiter).ExportAsync(grid, SuperDataGridExportFormat.Csv, "empty-field");
+        var file = Directory.GetFiles(_temporaryDirectory, "*.csv").Single();
+
+        Assert.AreEqual("Name\r\n\"\"\r\n", await File.ReadAllTextAsync(file, Encoding.UTF8));
+    }
+
+    [TestMethod]
     public async Task ExportWithoutSelection_ReturnsRequiredMessageAndCreatesNoFile()
     {
         var formats = new[] { SuperDataGridExportFormat.Csv, SuperDataGridExportFormat.Excel };
@@ -470,10 +512,11 @@ public sealed class SuperDataGridExporterTests
             StringAssert.Contains(dialog.Markup, "Veuillez cocher au moins une ligne pour effectuer l’export."));
     }
 
-    private SuperDataGridExportService CreateService(int batchSize = 200)
+    private SuperDataGridExportService CreateService(int batchSize = 200, string csvDelimiter = ",")
     {
         var options = CreateOptions();
         options.BatchSize = batchSize;
+        options.CsvDelimiter = csvDelimiter;
         var store = new ExportFileStore(options, TimeProvider.System, NullLogger<ExportFileStore>.Instance);
         return new SuperDataGridExportService(options, store);
     }
