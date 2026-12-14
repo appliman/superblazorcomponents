@@ -4,7 +4,6 @@ using System.Runtime.CompilerServices;
 using ClosedXML.Excel;
 
 using CsvHelper;
-using CsvHelper.Configuration;
 
 using SuperBlazorComponents.Components.SuperDataGrid;
 using SuperBlazorComponents.DataGridExporter.Internal;
@@ -71,37 +70,61 @@ internal sealed class SuperDataGridExportService : ISuperDataGridExportService
         IReadOnlyList<ExportColumn<TItem>> columns,
         CancellationToken cancellationToken)
     {
-        var configuration = new CsvConfiguration(_options.CsvCulture)
-        {
-            Delimiter = _options.CsvDelimiter,
-            HasHeaderRecord = true
-        };
-
         await using var stream = new FileStream(
             path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 64 * 1024, useAsync: true);
         await using var textWriter = new StreamWriter(stream, _options.CsvEncoding);
-        using var csv = new CsvWriter(textWriter, configuration);
+        var delimiter = _options.CsvDelimiter;
+        await using var csv = delimiter.Length == 1 && char.IsAscii(delimiter[0])
+            ? CsvWriter.Create(textWriter, new CsvWriterOptions
+            {
+                Separator = delimiter[0],
+                Quoting = CsvQuoting.WhenNeededOrWhitespace
+            }, leaveOpen: true)
+            : null;
 
-        foreach (var column in columns)
-            csv.WriteField(column.Header);
-        await csv.NextRecordAsync();
+        var fields = columns.Select(column => column.Header).ToArray();
+        await WriteRecordAsync();
 
         var rowCount = 0;
         await foreach (var item in ReadSelectedAsync(grid, provider, query, selection, cancellationToken))
         {
-            foreach (var column in columns)
+            for (var index = 0; index < columns.Count; index++)
             {
+                var column = columns[index];
                 var value = column.ValueAccessor(item);
                 var formatted = FormatCsvValue(value, column.FormatString);
-                csv.WriteField(ProtectCsvValue(value, formatted));
+                fields[index] = ProtectCsvValue(value, formatted);
             }
 
-            await csv.NextRecordAsync();
+            await WriteRecordAsync();
             rowCount++;
         }
 
-        await textWriter.FlushAsync(cancellationToken);
         return rowCount;
+
+        async ValueTask WriteRecordAsync()
+        {
+            if (csv is not null)
+            {
+                await csv.WriteRecordAsync(fields, cancellationToken);
+                return;
+            }
+
+            // CsvHelper 34 only accepts a single ASCII separator. Keep custom string delimiters intact.
+            for (var index = 0; index < fields.Length; index++)
+            {
+                var field = fields[index];
+                var isEmptyRecord = fields.Length == 1 && field.Length == 0;
+                if (isEmptyRecord || field.AsSpan().ContainsAny('"', '\r', '\n') || field.Contains(delimiter[0])
+                    || field is [' ' or '\t', ..] or [.., ' ' or '\t'])
+                {
+                    fields[index] = "\"" + field.Replace("\"", "\"\"") + "\"";
+                }
+            }
+
+            var record = string.Join(delimiter, fields) + "\r\n";
+            await textWriter.WriteAsync(record.AsMemory(), cancellationToken);
+        }
     }
 
     private async Task<int> WriteExcelAsync<TItem>(
